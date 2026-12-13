@@ -1,0 +1,14 @@
+USE library_management_system;
+INSERT IGNORE INTO publisher VALUES(1,'Pearson','London','0201234567','info@pearson.example'),(2,'McGraw-Hill','New York','2125550100','info@mgh.example');
+INSERT IGNORE INTO category VALUES(1,'Computer Science','Computing books'),(2,'Mathematics','Math books');
+INSERT IGNORE INTO subject VALUES(1,'Databases','DBMS'),(2,'Calculus','Calculus');
+INSERT IGNORE INTO author VALUES(1,'Ramez Elmasri',NULL,NULL),(2,'Shamkant Navathe',NULL,NULL),(3,'James Stewart',NULL,NULL);
+INSERT IGNORE INTO book VALUES(1,'Fundamentals of Database Systems',2016,2500,1,1,1),(2,'Calculus',2015,1800,2,2,2);
+INSERT IGNORE INTO book_author VALUES(1,1),(1,2),(2,3);
+INSERT IGNORE INTO book_copy VALUES(1,1,'Issued','Shelf A1','2026-01-10'),(2,1,'Available','Shelf A1','2026-01-10'),(3,2,'Available','Shelf B2','2026-02-05');
+INSERT IGNORE INTO membership_type VALUES(1,'Student',180,3),(2,'Faculty',365,5);
+INSERT IGNORE INTO member VALUES(1,'Ali Khan','Sargodha','03000000000','ali@example.com',1,'2026-09-01',NULL);
+INSERT IGNORE INTO librarian VALUES(1,'Sara Ahmed','03110000000','Sargodha');
+INSERT IGNORE INTO issue VALUES(1,'2026-11-01','2026-11-15',NULL,1,1,1),(2,'2026-10-01','2026-10-15','2026-10-18',1,3,1);
+INSERT IGNORE INTO fine VALUES(1,2,60,'3 days late','Paid');
+INSERT IGNORE INTO payment VALUES(1,1,60,'Cash','2026-10-18','R-001');

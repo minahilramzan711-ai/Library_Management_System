@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Administrator</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Administrator</h1><a href="index.html">Catalogue</a></header><main>
+<section id="guest"><h2>Admin login</h2><form id="login"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Log in</button></form></section>
+<div id="panel" hidden>
+<section><h2>Records</h2><select id="pick"></select><button onclick="logout()">Log out</button><form id="add"></form><div id="rows" class="scroll"></div></section>
+<section><h2>Issue a book</h2><form id="issue"><input name="member_id" type="number" placeholder="Member ID" required><input name="book_copy_id" type="number" placeholder="Copy ID" required><input name="librarian_id" type="number" placeholder="Librarian ID" required><label>Due date <input name="due_date" type="date" required></label><button>Issue book</button></form></section>
+<section><h2>Return a book</h2><form id="return"><input name="issue_id" type="number" placeholder="Issue ID" required><button>Return book</button></form></section>
+<section><h2>Record a payment</h2><form id="payment"><input name="fine_id" type="number" placeholder="Fine ID" required><input name="amount" type="number" step="0.01" placeholder="Amount (Rs.)" required><select name="payment_method"><option>Cash</option><option>Card</option><option>Online</option></select><input name="reference_no" placeholder="Reference no."><button>Record payment</button></form></section>
+</div></main><script src="common.js"></script><script>
+let forms;
+async function show() {
+  const t = $('#pick').value;
+  $('#add').innerHTML = forms[t] ? forms[t].map(k => `<input name="${k}" placeholder="${k}" ${k.endsWith('date') ? 'type="date"' : ''}>`).join('') + '<button>Save</button>' : '';
+  const del = forms[t] && t !== 'book_author' ? r => `<button onclick="remove(${Object.values(r)[0]})">Delete</button>` : null;
+  $('#rows').innerHTML = table(await api('/api/admin/table/' + t), del);
+}
+async function remove(id) {
+  if (!confirm('Delete this record?')) return;
+  await api(`/api/admin/table/${$('#pick').value}/${id}`, {}, 'DELETE'); show();
+}
+onSubmit('#login', async d => { await api('/api/admin-login', d); location.reload(); });
+onSubmit('#add', async d => { await api('/api/admin/table/' + $('#pick').value, d); show(); });
+['issue', 'return', 'payment'].forEach(n => onSubmit('#' + n, async (d, f) => { alert((await api('/api/admin/' + n, d)).message); f.reset(); show(); }));
+$('#pick').onchange = show;
+(async () => {
+  if ((await api('/api/me')).role !== 'admin') return;
+  $('#guest').hidden = true; $('#panel').hidden = false;
+  const info = await api('/api/admin/forms'); forms = info.forms;
+  $('#pick').innerHTML = info.views.map(v => `<option>${v}</option>`).join(''); show();
+})();
+</script></body></html>

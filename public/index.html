@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Library Management System</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Library Management System</h1><a href="admin-login.html">Administrator login</a></header><main>
+<div id="guest">
+<section><h2>Student login</h2><form id="login"><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" required><button>Log in</button></form></section>
+<section><h2>Create account</h2><form id="register"><input name="name" placeholder="Full name" required><input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password" minlength="6" required><input name="phone" placeholder="Phone"><input name="address" placeholder="Address"><select name="membership_type_id" id="types" required></select><button>Create account</button></form></section>
+</div>
+<div id="student" hidden>
+<button onclick="logout()">Log out</button>
+<section><h2>Search books</h2><form id="search"><input name="q" placeholder="Title, author, category, subject"><button>Search</button></form><div id="books" class="scroll"></div></section>
+<section><h2>My issued books and fines</h2><div id="issues" class="scroll"></div></section>
+<section><h2>My payments</h2><div id="payments" class="scroll"></div></section>
+<section><h2>Browse library</h2><select id="list"><option>category</option><option>author</option><option>subject</option><option>publisher</option></select><div id="items" class="scroll"></div></section>
+</div>
+</main><script src="common.js"></script><script>
+let query = '';
+async function refresh() {
+  $('#books').innerHTML = table(await api('/api/catalogue?q=' + encodeURIComponent(query)),
+    b => b.available > 0 ? `<button onclick="act('issue',{book_id:${b.book_id}})">Issue</button>` : 'Not available');
+  const r = await api('/api/student/records');
+  $('#issues').innerHTML = table(r.issues, i =>
+    !i.return_date ? `<button onclick="act('return',{issue_id:${i.issue_id}})">Return</button>` :
+    i.fine_id && i.fine_status !== 'Paid' ? `<button onclick="act('pay',{fine_id:${i.fine_id}})">Pay fine (cash)</button>` : '');
+  $('#payments').innerHTML = table(r.payments);
+}
+async function act(name, data) { alert((await api('/api/student/' + name, data)).message); refresh(); }
+async function browse() { $('#items').innerHTML = table(await api('/api/lists/' + $('#list').value)); }
+onSubmit('#search', d => { query = d.q; return refresh(); });
+onSubmit('#login', async d => { await api('/api/login', d); location.reload(); });
+onSubmit('#register', async (d, f) => { alert((await api('/api/register', d)).message); f.reset(); });
+$('#list').onchange = browse;
+(async () => {
+  if ((await api('/api/me')).role === 'member') {
+    $('#guest').hidden = true; $('#student').hidden = false;
+    refresh(); browse();
+  } else {
+    $('#types').innerHTML = (await api('/api/types')).map(t => `<option value="${t.membership_type_id}">${esc(t.type_name)}</option>`).join('');
+  }
+})();
+</script></body></html>
