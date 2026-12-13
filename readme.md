@@ -22,7 +22,7 @@ DB_PASSWORD=your_mysql_password
 DB_NAME=library_management_system
 SESSION_SECRET=any_long_random_text
 ADMIN_EMAIL=admin@library.com
-ADMIN_PASSWORD=MyLibrary2026
+ADMIN_PASSWORD=choose_a_password
 FINE_PER_DAY=20
 ```
 
